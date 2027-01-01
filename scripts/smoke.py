@@ -26,7 +26,8 @@ assert {t["name"] for t in catalog} == {"inspect_experiment", "observe_experimen
 assert all(t["annotations"]["readOnlyHint"] for t in catalog)
 report = replies[2]["result"]["structuredContent"]
 assert report["status"] == "complete_for_declared_scope"
-assert len(report["nodes"]) == 7 and len(report["edges"]) == 6
+manifest = json.loads((fixture / "experiment-model.json").read_text(encoding="utf-8"))
+assert all(len(report[key]) == len(manifest[key]) for key in ("nodes", "edges"))
 assert report["coverage"]["data_files_read"] == 0
 assert replies[3]["result"]["isError"] is True
 assert "flowchart LR" in report["diagram"]["text"]
