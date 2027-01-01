@@ -35,19 +35,21 @@ impl Drop for Scratch {
 
 #[test]
 fn synthetic_graphs_are_source_linked_and_do_not_read_data() {
-    for (name, nodes, edges) in [
-        ("optimization", 5, 5),
-        ("stochastic", 5, 5),
-        ("learning", 7, 6),
-        ("cuda", 2, 1),
-    ] {
+    for name in ["optimization", "stochastic", "learning", "cuda"] {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("fixtures")
             .join(name);
+        let manifest: Value =
+            serde_json::from_str(&fs::read_to_string(root.join("experiment-model.json")).unwrap())
+                .unwrap();
         let v = inspect(&root, "experiment-model.json").unwrap();
         assert_eq!(v["status"], "complete_for_declared_scope");
-        assert_eq!(v["nodes"].as_array().unwrap().len(), nodes);
-        assert_eq!(v["edges"].as_array().unwrap().len(), edges);
+        for key in ["nodes", "edges"] {
+            assert_eq!(
+                v[key].as_array().unwrap().len(),
+                manifest[key].as_array().unwrap().len()
+            );
+        }
         assert_eq!(v["coverage"]["data_files_read"], 0);
         assert_eq!(v["interpretations"][0]["basis"], "inferred");
         assert_eq!(v["interpretations"][0]["mathematically_verified"], false);
